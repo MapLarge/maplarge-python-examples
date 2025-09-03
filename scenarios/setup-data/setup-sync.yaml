@@ -1,0 +1,67 @@
+target:
+  server: http://localhost:7368
+  username: root_user@ml.com
+  password: local_maplarge_password
+
+remoteServices:
+  maplarge:
+    ml-dev:
+      url: https://dev-instance.maplarge.net
+      username: service_account_1@ml.com
+      password: longsecurepasswordfor1
+    ml-staging:
+      url: https://staging-instance.example.org
+      username: service_account_2@ml.com
+      password: longsecurepasswordfor2
+    ml-production:
+      url: https://prod-instance.example.org
+      username: service_account_3@ml.com
+      password: longsecurepasswordfor3
+
+dataRequirements:
+  accounts:
+    - name: wx
+      description: "Weather data sources"
+    - name: shipping
+      description: "Ship cargo tracking tables"
+    - name: GFS
+      description: "Global Forecast data"
+    - name: world
+      description: "General world geodata"
+    - name: aviation
+      description: "Aviation data"
+  tables:
+    aviation:
+      - name: airports
+        source: "https://<data-bucket>.s3.amazonaws.com/setup/csv/airports.csv.zip"
+    world:
+      - name: cities
+        source: "https://<different-bucket>.s3.amazonaws.com/setup/csv/worldcities.csv"
+      - name: 10m_urban_areas
+        source: "https://<company-data>.s3.us-east-1.amazonaws.com/geodata/urban_areas_polys.shp.zip"
+  intercluster:
+    ml-dev:
+      - account: wx
+        tables:
+          - noaa_precip_forecast_24h
+          - noaa_hurricane_tracks
+          - temperature_forecast_12h
+          - winds_at_alt_forecast_24h
+    ml-staging:
+      - account: GFS
+        tables:
+          - world_temp_forecast
+          - world_precip_forecast
+          - world_wind_forecast
+          - world_cloudcover_forecast
+    ml-prod:
+      - account: aviation
+        tables:
+          - aircraft_tracking
+          - airport_facility_geodata
+          - aircraft_spec_data
+      - account: shipping
+        tables:
+          - shipping_routes
+          - vessel_tracking
+          - port_schedules
